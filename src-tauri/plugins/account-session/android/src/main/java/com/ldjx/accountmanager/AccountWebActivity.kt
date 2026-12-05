@@ -225,12 +225,12 @@ class AccountWebActivity : AppCompatActivity() {
                   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
                   const targetStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
                   const diffDays = Math.round((targetStart - todayStart) / 86400000);
-                  if (diffDays === 0) return '今天 ' + hhmm + ' 重置';
-                  if (diffDays === 1) return '明天 ' + hhmm + ' 重置';
+                  if (diffDays === 0) return 'Hari ini ' + hhmm + ' reset';
+                  if (diffDays === 1) return 'Besok ' + hhmm + ' reset';
                   if (d.getFullYear() === now.getFullYear()) {
-                    return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hhmm + ' 重置';
+                    return d.getDate() + '/' + (d.getMonth() + 1) + ' ' + hhmm + ' reset';
                   }
-                  return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hhmm + ' 重置';
+                  return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + hhmm + ' reset';
                 };
                 const mapHarkSub = (node) => {
                   if (!(location.hostname || '').toLowerCase().endsWith('hark.com')) return null;
@@ -293,7 +293,7 @@ class AccountWebActivity : AppCompatActivity() {
                     return {
                       planLabel: String(planName),
                       planValue: planVal,
-                      planSubtext: resetsAt ? ('将在 ' + new Date(resetsAt).toLocaleDateString() + ' 重置') : (u.period ? ('周期: ' + u.period) : null),
+                      planSubtext: resetsAt ? ('Akan reset ' + new Date(resetsAt).toLocaleDateString()) : (u.period ? ('Periode: ' + u.period) : null),
                       planUsedPercent: usedPct,
                       extraLabel: null,
                       extraValue: null,
@@ -349,7 +349,7 @@ class AccountWebActivity : AppCompatActivity() {
                       const ms = rawReset > 100000000000 ? rawReset : rawReset * 1000;
                       const d = new Date(ms);
                       if (!Number.isNaN(d.getTime())) {
-                        planSubtext = '将在 ' + (d.getMonth() + 1) + '月' + d.getDate() + '日重置';
+                        planSubtext = 'Akan reset ' + d.getDate() + '/' + (d.getMonth() + 1);
                       }
                     }
                   }
@@ -987,7 +987,7 @@ class AccountWebActivity : AppCompatActivity() {
                     const fmtDomReset = (m) => {
                       if (!m || !m[1]) return null;
                       const s = m[1].trim();
-                      return s ? (s.endsWith('重置') ? s : (s + ' 重置')) : null;
+                      return s ? (s.endsWith('重置') ? s : (s + ' reset')) : null;
                     };
                     dObj = dPct !== null
                       ? {
@@ -1436,12 +1436,12 @@ class AccountWebActivity : AppCompatActivity() {
         currentSpec = spec
         activeSessionGeneration.incrementAndGet()
         mainInputEnabled = false
-        backBtn.text = AccountSessionLanguage.text("← 账号", "← Accounts")
-        refreshBtn.text = AccountSessionLanguage.text("刷新", "Refresh")
-        closePopupBtn.text = AccountSessionLanguage.text("关闭认证", "Close")
-        downloadOpenBtn.text = AccountSessionLanguage.text("打开", "Open")
-        downloadDirBtn.text = AccountSessionLanguage.text("下载目录", "Downloads")
-        headerTitleView.text = AccountSessionLanguage.text("正在核验会话…", "Verifying session…")
+        backBtn.text = AccountSessionLanguage.text("← 账号", "← Accounts", "← Akun")
+        refreshBtn.text = AccountSessionLanguage.text("刷新", "Refresh", "Muat ulang")
+        closePopupBtn.text = AccountSessionLanguage.text("关闭认证", "Close", "Tutup")
+        downloadOpenBtn.text = AccountSessionLanguage.text("打开", "Open", "Buka")
+        downloadDirBtn.text = AccountSessionLanguage.text("下载目录", "Downloads", "Unduhan")
+        headerTitleView.text = AccountSessionLanguage.text("正在核验会话…", "Verifying session…", "Memverifikasi sesi…")
         loadingView.visibility = View.VISIBLE
 
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
@@ -1829,7 +1829,7 @@ class AccountWebActivity : AppCompatActivity() {
                     return
                 }
                 val host = uri.host ?: ""
-                popupDomainLabel.text = AccountSessionLanguage.text("认证域名 · $host", "Sign-in domain · $host")
+                popupDomainLabel.text = AccountSessionLanguage.text("认证域名 · $host", "Sign-in domain · $host", "Domain masuk · $host")
                 popupOverlayRoot.visibility = View.VISIBLE
                 view.visibility = View.VISIBLE
                 view.isFocusable = true
@@ -2306,7 +2306,7 @@ class AccountWebActivity : AppCompatActivity() {
             }
             else -> {
                 showDownloadStatus(
-                    AccountSessionLanguage.text("暂不支持此下载链接协议", "Unsupported download link protocol"),
+                    AccountSessionLanguage.text("暂不支持此下载链接协议", "Unsupported download link protocol", "Protokol tautan unduhan ini belum didukung"),
                     canOpen = false, showDir = false, isError = true, autoHide = true,
                 )
             }
@@ -2341,7 +2341,7 @@ class AccountWebActivity : AppCompatActivity() {
     ) {
         val downloadProxy = resolveJavaNetProxy(spec.proxyUrl)
         showDownloadStatus(
-            AccountSessionLanguage.text("正在下载：$initialName…", "Downloading $initialName…"),
+            AccountSessionLanguage.text("正在下载：$initialName…", "Downloading $initialName…", "Mengunduh: $initialName…"),
             canOpen = false, showDir = false, isError = false, autoHide = false,
         )
         downloadExecutor.execute {
@@ -2427,7 +2427,7 @@ class AccountWebActivity : AppCompatActivity() {
         val commaIdx = dataUrl.indexOf(',')
         if (commaIdx <= 5) {
             showDownloadStatus(
-                AccountSessionLanguage.text("无效的数据下载链接", "Invalid data download link"),
+                AccountSessionLanguage.text("无效的数据下载链接", "Invalid data download link", "Tautan unduhan data tidak valid"),
                 canOpen = false, showDir = false, isError = true, autoHide = true,
             )
             return
@@ -2438,7 +2438,7 @@ class AccountWebActivity : AppCompatActivity() {
         val dataMime = meta.substringBefore(';').trim().ifEmpty { declaredMime ?: "application/octet-stream" }
         val fileName = sanitizeDownloadFilename(parseContentDispositionFilename(contentDisposition), dataMime)
         showDownloadStatus(
-            AccountSessionLanguage.text("正在保存：$fileName…", "Saving $fileName…"),
+            AccountSessionLanguage.text("正在保存：$fileName…", "Saving $fileName…", "Menyimpan: $fileName…"),
             canOpen = false, showDir = false, isError = false, autoHide = false,
         )
         downloadExecutor.execute {
@@ -2476,7 +2476,7 @@ class AccountWebActivity : AppCompatActivity() {
             )
         }
         showDownloadStatus(
-            AccountSessionLanguage.text("正在下载：$defaultName…", "Downloading $defaultName…"),
+            AccountSessionLanguage.text("正在下载：$defaultName…", "Downloading $defaultName…", "Mengunduh: $defaultName…"),
             canOpen = false, showDir = false, isError = false, autoHide = false,
         )
         val quotedToken = JSONObject.quote(token)
@@ -2561,7 +2561,7 @@ class AccountWebActivity : AppCompatActivity() {
                 uiHandler.post {
                     if (activeSessionGeneration.get() == meta.generation) {
                         showDownloadStatus(
-                            AccountSessionLanguage.text("正在下载：$resolvedName…", "Downloading $resolvedName…"),
+                            AccountSessionLanguage.text("正在下载：$resolvedName…", "Downloading $resolvedName…", "Mengunduh: $resolvedName…"),
                             canOpen = false, showDir = false, isError = false, autoHide = false,
                         )
                     }
@@ -2800,9 +2800,9 @@ class AccountWebActivity : AppCompatActivity() {
             lastDownloadedMime = saved.mimeType
             lastDownloadedFallbackDir = saved.fallbackDir
             val prefix = if (saved.publicDownloads) {
-                AccountSessionLanguage.text("已保存到「下载」：", "Saved to Downloads: ")
+                AccountSessionLanguage.text("已保存到「下载」：", "Saved to Downloads: ", "Tersimpan di Unduhan: ")
             } else {
-                AccountSessionLanguage.text("已保存（应用下载目录）：", "Saved to app downloads: ")
+                AccountSessionLanguage.text("已保存（应用下载目录）：", "Saved to app downloads: ", "Tersimpan (folder unduhan aplikasi): ")
             }
             showDownloadStatus(
                 text = "$prefix${saved.filename}",
@@ -2819,7 +2819,7 @@ class AccountWebActivity : AppCompatActivity() {
             if (isFinishing || isDestroyed || sessionGen != activeSessionGeneration.get()) return@post
             lastDownloadedUri = null
             showDownloadStatus(
-                text = AccountSessionLanguage.text("下载失败：$reason", "Download failed: $reason"),
+                text = AccountSessionLanguage.text("下载失败：$reason", "Download failed: $reason", "Unduhan gagal: $reason"),
                 canOpen = false,
                 showDir = false,
                 isError = true,
@@ -2878,6 +2878,7 @@ class AccountWebActivity : AppCompatActivity() {
                     text = AccountSessionLanguage.text(
                         "暂无可直接打开此格式的应用，请点「下载目录」查看",
                         "No app can open this file type. Find it in Downloads.",
+                        "Tidak ada aplikasi yang bisa membuka format file ini. Cari di Unduhan.",
                     ),
                     canOpen = false,
                     showDir = true,
@@ -2905,9 +2906,9 @@ class AccountWebActivity : AppCompatActivity() {
         }.isSuccess
         if (!openedDoc) {
             val hint = lastDownloadedFallbackDir?.absolutePath
-                ?: AccountSessionLanguage.text("系统「文件管理 -> 下载」", "Files → Downloads")
+                ?: AccountSessionLanguage.text("系统「文件管理 -> 下载」", "Files → Downloads", "Files -> Unduhan")
             showDownloadStatus(
-                text = AccountSessionLanguage.text("请前往 $hint 查看已下载文件", "Find downloaded files in $hint"),
+                text = AccountSessionLanguage.text("请前往 $hint 查看已下载文件", "Find downloaded files in $hint", "Lihat file yang sudah diunduh di $hint"),
                 canOpen = lastDownloadedUri != null,
                 showDir = false,
                 isError = false,

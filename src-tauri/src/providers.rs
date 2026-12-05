@@ -227,8 +227,8 @@ pub fn builtin_provider_specs() -> Vec<ProviderSpec> {
     ProviderSpec {
       info: ProviderInfo {
         id: ProviderId::xiaodou(),
-        name: "小豆 · 豆包".to_string(),
-        short_name: "小豆".to_string(),
+        name: "Xiaodou · Doubao".to_string(),
+        short_name: "Xiaodou".to_string(),
         enabled: true,
         status_text: "Aktif".to_string(),
         entry_url: "https://www.doubao.com/".to_string(),

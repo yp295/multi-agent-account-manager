@@ -35,13 +35,24 @@ import kotlin.concurrent.thread
 
 internal object AccountSessionLanguage {
     @Volatile
-    var english = Locale.getDefault().language != "zh"
+    var language: String = defaultLanguage()
 
-    fun text(chinese: String, english: String): String = if (this.english) english else chinese
+    private fun defaultLanguage(): String = when (Locale.getDefault().language?.lowercase()) {
+        "id", "in" -> "id"
+        "zh" -> "zh"
+        else -> "en"
+    }
+
+    fun text(chinese: String, english: String, indonesian: String = english): String = when (language) {
+        "id" -> indonesian
+        "zh" -> chinese
+        else -> english
+    }
 }
 
 @InvokeArg
 class UiLanguageArgs {
+    var language: String? = null
     var english: Boolean = false
 }
 
@@ -155,7 +166,14 @@ class AccountSessionPlugin(private val activity: Activity) : Plugin(activity) {
 
     @Command
     fun setUiLanguage(invoke: Invoke) {
-        AccountSessionLanguage.english = invoke.parseArgs(UiLanguageArgs::class.java).english
+        val args = invoke.parseArgs(UiLanguageArgs::class.java)
+        val lang = args.language?.trim()?.lowercase()
+        AccountSessionLanguage.language = when (lang) {
+            "id", "en", "zh" -> lang
+            "zh-cn", "zh-tw", "zh-hk" -> "zh"
+            "in" -> "id"
+            else -> if (args.english) "en" else "zh"
+        }
         invoke.resolve(JSObject())
     }
 
