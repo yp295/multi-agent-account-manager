@@ -1,6 +1,6 @@
 name: Build Android APK (debug)
 
-# Build APK Android universal (debug)
+# Build APK Android arm64 (debug)
 # yang bisa langsung di-install di HP.
 # Dijalankan otomatis tiap push ke main,
 # atau manual lewat Actions > Run workflow.
@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   android-debug:
-    name: Android APK (debug, universal)
+    name: Android APK (debug, arm64)
     runs-on: ubuntu-24.04
     timeout-minutes: 70
     env:
@@ -48,17 +48,17 @@ jobs:
           echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+          targets: aarch64-linux-android
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: ./src-tauri -> target
       - run: npm ci
       - run: npm run tauri -- android init --ci --skip-targets-install
-      - name: Build universal debug APK
+      - name: Build arm64 debug APK
         run: |
           ok=0
           for attempt in 1 2 3; do
-            if npm run tauri -- android build --debug --apk --ci; then
+            if npm run tauri -- android build --debug --apk --ci --target aarch64-linux-android; then
               ok=1
               break
             fi
@@ -68,9 +68,9 @@ jobs:
           if [ "$ok" -ne 1 ]; then
             exit 1
           fi
-          cp src-tauri/gen/android/app/build/outputs/apk/universal/debug/*.apk "$RUNNER_TEMP/account-manager-debug.apk"
+          cp src-tauri/gen/android/app/build/outputs/apk/*/debug/*.apk "$RUNNER_TEMP/account-manager-debug.apk"
       - uses: actions/upload-artifact@v7
         with:
-          name: android-universal-debug
+          name: android-arm64-debug
           path: ${{ runner.temp }}/account-manager-debug.apk
           if-no-files-found: error
