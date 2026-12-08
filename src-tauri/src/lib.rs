@@ -142,32 +142,6 @@ async fn import_account_cookies(
 }
 
 #[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
-#[tauri::command]
 async fn set_account_lightweight_chat(
   app: AppHandle,
   mgr: State<'_, Arc<SessionManager>>,
@@ -184,6 +158,7 @@ async fn set_account_lightweight_chat(
     .await
 }
 
+#[tauri::command]
 async fn send_direct_message(
   app: AppHandle,
   mgr: State<'_, Arc<SessionManager>>,
@@ -786,8 +761,6 @@ async fn delete_prompt_template(
 }
 
 #[tauri::command]
-#[tauri::command]
-#[tauri::command]
 #[allow(clippy::too_many_arguments)]
 async fn update_webdav_auto_sync(
   app: AppHandle,
@@ -1180,8 +1153,6 @@ async fn append_group_shared_context(
 
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
-#[tauri::command]
-#[tauri::command]
 async fn update_group_workflow(
   mgr: State<'_, Arc<SessionManager>>,
   webview: tauri::Webview,

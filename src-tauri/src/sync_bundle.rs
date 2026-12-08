@@ -781,7 +781,7 @@ pub fn prepare_relay_drop(
   let upload_json =
     serde_json::to_string(&upload).map_err(|e| format!("Gagal membuat payload transit terenkripsi: {e}"))?;
   if upload_json.len() > MAX_RELAY_BODY_BYTES {
-    return Err("Data sinkronisasi setelah dienkripsi melebihi batas transit 2 MB, silakan pakai "File Backup Terenkripsi" untuk mengekspor sinkronisasi".to_string());
+    return Err("Data sinkronisasi setelah dienkripsi melebihi batas transit 2 MB, silakan pakai \"File Backup Terenkripsi\" untuk mengekspor sinkronisasi".to_string());
   }
 
   let key_b64 = URL_SAFE_NO_PAD.encode(key);
@@ -1271,7 +1271,7 @@ pub async fn download_webdav_bundle(
       Ok(trimmed)
     }
     401 | 403 => Err("Autentikasi WebDAV gagal, periksa akun atau kata sandi aplikasi".to_string()),
-    404 => Err("Belum ada file backup di remote, klik dulu "Upload Terenkripsi ke WebDAV" di perangkat sumber".to_string()),
+    404 => Err("Belum ada file backup di remote, klik dulu \"Upload Terenkripsi ke WebDAV\" di perangkat sumber".to_string()),
     _ => Err(format!("Gagal menarik dari WebDAV (HTTP {status})")),
   }
 }

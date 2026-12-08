@@ -974,7 +974,7 @@ struct RemoteCommunityConfig {
 
 fn fallback_community_qr() -> CommunityQrInfo {
   CommunityQrInfo {
-    title: "Gabung grup chat AI "Multi Akun AI"".to_string(),
+    title: "Gabung grup chat AI \"Multi Akun AI\"".to_string(),
     subtitle: "Laporan masalah · Minta adaptasi platform AI baru · Diskusi trik multi-akun".to_string(),
     qr_data_url: None,
     wechat_qr_data_url: None,

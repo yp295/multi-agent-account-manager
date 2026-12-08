@@ -395,7 +395,7 @@ where
 
   let mut child = cmd
     .spawn()
-    .map_err(|e| format!("Gagal menjalankan CLI lokal "{}": {e}", agent.command))?;
+    .map_err(|e| format!("Gagal menjalankan CLI lokal \"{}\": {e}", agent.command))?;
 
   if let (Some(mut stdin_handle), Some(input_text)) = (child.stdin.take(), stdin_payload) {
     std::thread::spawn(move || {
