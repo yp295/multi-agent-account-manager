@@ -1,39 +1,27 @@
-import { english } from "./locales/en";
-import { indonesian } from "./locales/id";
-
-export type AppLanguage = "zh-CN" | "en" | "id";
+export type AppLanguage = "id";
 
 const LANGUAGE_STORAGE_KEY = "maam_language";
-const translations: Readonly<Record<AppLanguage, Readonly<Record<string, string>>>> = {
-  "zh-CN": {},
-  en: english,
-  id: indonesian,
-};
 
 function loadLanguage(): AppLanguage {
   try {
-    const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    if (saved === "zh-CN" || saved === "en" || saved === "id") return saved;
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, "id");
   } catch {
   }
-  if (/^id(?:-|$)/i.test(navigator.language)) return "id";
-  if (/^zh(?:-|$)/i.test(navigator.language)) return "zh-CN";
-  if (/^en(?:-|$)/i.test(navigator.language)) return "en";
   return "id";
 }
 
-let language = loadLanguage();
+let language: AppLanguage = loadLanguage();
 document.documentElement.lang = language;
 
 export function getLanguage(): AppLanguage {
   return language;
 }
 
-export function setLanguage(next: AppLanguage): void {
-  language = next;
-  document.documentElement.lang = next;
+export function setLanguage(_next: AppLanguage): void {
+  language = "id";
+  document.documentElement.lang = "id";
   try {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, "id");
   } catch {
   }
 }
@@ -57,11 +45,9 @@ function interpolate(message: string, values: MessageValue[]): string {
 }
 
 export function t(source: string, ...values: MessageValue[]): string {
-  const message = language !== "zh-CN" && Object.hasOwn(translations[language], source) ? translations[language][source] : source;
-  return interpolate(message, values);
+  return interpolate(source, values);
 }
 
 export function tHtml(source: string, ...values: MessageValue[]): string {
-  const message = language !== "zh-CN" && Object.hasOwn(translations[language], source) ? escapeHtml(translations[language][source]) : source;
-  return interpolate(message, values);
+  return interpolate(escapeHtml(source), values);
 }
