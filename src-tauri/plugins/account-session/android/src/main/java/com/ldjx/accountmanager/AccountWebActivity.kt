@@ -251,19 +251,19 @@ class AccountWebActivity : AppCompatActivity() {
                       const monthlyPct = hasMonthly ? Math.max(0, Math.min(100, Math.round((meters.poolUsed / meters.poolLimit) * 100))) : null;
                       if (hasDaily) {
                         return {
-                          planLabel: shortPlan ? (shortPlan + ' · 每日') : '每日上限',
-                          planValue: '已使用 ' + dailyPct + '%',
+                          planLabel: shortPlan ? (shortPlan + ' · Harian') : 'Batas harian',
+                          planValue: 'Terpakai ' + dailyPct + '%',
                           planSubtext: formatHarkReset(meters.dailyResetsAt),
                           planUsedPercent: dailyPct,
-                          extraLabel: hasMonthly ? '每月上限' : null,
-                          extraValue: hasMonthly ? ('已使用 ' + monthlyPct + '%') : null,
+                          extraLabel: hasMonthly ? 'Batas bulanan' : null,
+                          extraValue: hasMonthly ? ('Terpakai ' + monthlyPct + '%') : null,
                           extraSubtext: hasMonthly ? formatHarkReset(meters.poolResetsAt) : null,
                           extraUsedPercent: monthlyPct
                         };
                       }
                       return {
-                        planLabel: shortPlan ? (shortPlan + ' · 每月') : '每月上限',
-                        planValue: '已使用 ' + monthlyPct + '%',
+                        planLabel: shortPlan ? (shortPlan + ' · Bulanan') : 'Batas bulanan',
+                        planValue: 'Terpakai ' + monthlyPct + '%',
                         planSubtext: formatHarkReset(meters.poolResetsAt),
                         planUsedPercent: monthlyPct,
                         extraLabel: null,
@@ -278,16 +278,16 @@ class AccountWebActivity : AppCompatActivity() {
                   const rem = u.remaining ?? u.remaining_credits ?? u.remainingCredits ?? u.credits_remaining ?? u.creditsRemaining ?? u.balance ?? u.creditBalance ?? u.left;
                   const tot = u.total ?? u.limit ?? u.total_credits ?? u.totalCredits ?? u.max ?? u.allowance;
                   const used = u.used ?? u.used_credits ?? u.usedCredits ?? u.consumed;
-                  const planName = u.plan_name || u.planName || u.plan || node.plan_name || node.planName || node.plan || (typeof node.tier === 'string' ? node.tier : null) || (typeof u.name === 'string' ? u.name : null) || 'Hark 额度';
+                  const planName = u.plan_name || u.planName || u.plan || node.plan_name || node.planName || node.plan || (typeof node.tier === 'string' ? node.tier : null) || (typeof u.name === 'string' ? u.name : null) || 'Kuota Hark';
                   if (typeof rem === 'number' || typeof used === 'number') {
                     let usedPct = null;
                     let planVal = '';
                     if (typeof tot === 'number' && tot > 0) {
                       const actualUsed = typeof used === 'number' ? used : (tot - (typeof rem === 'number' ? rem : 0));
                       usedPct = Math.max(0, Math.min(100, Math.round((actualUsed / tot) * 100)));
-                      planVal = '已使用 ' + usedPct + '%';
+                      planVal = 'Terpakai ' + usedPct + '%';
                     } else if (typeof rem === 'number') {
-                      planVal = '剩余 ' + rem;
+                      planVal = 'Sisa ' + rem;
                     }
                     const resetsAt = u.resets_at ?? u.resetsAt;
                     return {
@@ -320,7 +320,7 @@ class AccountWebActivity : AppCompatActivity() {
                   const planLabel = (typeof s.usageRowLabel === 'string' && s.usageRowLabel.trim())
                     || (typeof s.usage_row_label === 'string' && s.usage_row_label.trim())
                     || tierName
-                    || (subType === 'PAID' ? '订阅版' : subType === 'COMPLIMENTARY' ? '赠送版' : subType === 'FREE' ? '免费版' : '基础额度');
+                    || (subType === 'PAID' ? 'Berlangganan' : subType === 'COMPLIMENTARY' ? 'Hadiah' : subType === 'FREE' ? 'Gratis' : 'Kuota dasar');
                   const rawPct = typeof u.percentUsed === 'number' ? u.percentUsed : u.percent_used;
                   const qStatus = u.quotaStatus || u.quota_status || '';
                   let planUsedPercent = null;
@@ -333,11 +333,11 @@ class AccountWebActivity : AppCompatActivity() {
                     || (typeof s.usage_row_value_label === 'string' && s.usage_row_value_label.trim())
                     || '';
                   const planValue = rawVal
-                    || (u.state === 'UNLIMITED' ? '无限额度'
-                      : planUsedPercent !== null ? ('已使用 ' + planUsedPercent + '%')
-                      : qStatus === 'DEPLETED' ? '已用尽'
-                      : qStatus === 'LOW' ? '额度偏低'
-                      : '额度充足');
+                    || (u.state === 'UNLIMITED' ? 'Kuota tak terbatas'
+                      : planUsedPercent !== null ? ('Terpakai ' + planUsedPercent + '%')
+                      : qStatus === 'DEPLETED' ? 'Habis'
+                      : qStatus === 'LOW' ? 'Kuota menipis'
+                      : 'Kuota cukup');
                   let planSubtext = (typeof s.statusSubtitle === 'string' && s.statusSubtitle.trim())
                     || (typeof s.status_subtitle === 'string' && s.status_subtitle.trim())
                     || (typeof s.usageRowFooter === 'string' && s.usageRowFooter.trim())
@@ -365,12 +365,12 @@ class AccountWebActivity : AppCompatActivity() {
                   if (topupVal || (typeof topupTot === 'number' && topupTot > 0)) {
                     extraLabel = (typeof s.topupRowLabel === 'string' && s.topupRowLabel.trim())
                       || (typeof s.topup_row_label === 'string' && s.topup_row_label.trim())
-                      || '额外的使用额度';
+                      || 'Kuota penggunaan tambahan';
                     if (typeof topupTot === 'number' && topupTot > 0 && typeof topupBal === 'number') {
                       extraUsedPercent = Math.max(0, Math.min(100, Math.round(((topupTot - topupBal) / topupTot) * 100)));
                     }
-                    extraValue = topupVal || (extraUsedPercent !== null ? ('已使用 ' + extraUsedPercent + '%') : null);
-                    extraSubtext = '从不过期';
+                    extraValue = topupVal || (extraUsedPercent !== null ? ('Terpakai ' + extraUsedPercent + '%') : null);
+                    extraSubtext = 'Tidak pernah kedaluwarsa';
                   }
                   return {
                     planLabel,
@@ -447,13 +447,13 @@ class AccountWebActivity : AppCompatActivity() {
                     const total = node.total_credits ?? node.monthly_limit ?? node.quota_limit;
                     if (typeof total === 'number' && total > 0) {
                       const pct = Math.max(0, Math.min(100, Math.round((remCredits / total) * 100)));
-                      setQuota('剩余 ' + remCredits + '/' + total, pct);
+                      setQuota('Sisa ' + remCredits + '/' + total, pct);
                     } else {
-                      setQuota('剩余额度 ' + remCredits, null);
+                      setQuota('Sisa kuota ' + remCredits, null);
                     }
                   }
                   if (node.code === 'out_of_credits' || node.error === 'rate_limit_exceeded') {
-                    setQuota('额度已用尽', 0);
+                    setQuota('Kuota habis', 0);
                   }
                   const keys = Object.keys(node);
                   for (let i = 0; i < keys.length && i < 24; i++) {
@@ -966,7 +966,7 @@ class AccountWebActivity : AppCompatActivity() {
                 if ((host === 'app.hark.com' || host.endsWith('.hark.com')) && typeof window.__maamRefreshHarkQuota === 'function') {
                   window.__maamRefreshHarkQuota(false);
                 }
-                let qText = isCustom ? '' : '正在同步额度…';
+                let qText = isCustom ? '' : 'Menyinkronkan kuota…';
                 let qPct = -1;
                 let qDetailStr = '';
                 let dObj = isCustom ? null : (window.__maamQuotaDetail || null);
@@ -991,18 +991,18 @@ class AccountWebActivity : AppCompatActivity() {
                     };
                     dObj = dPct !== null
                       ? {
-                          planLabel: '每日上限',
-                          planValue: '已使用 ' + dPct + '%',
+                          planLabel: 'Batas harian',
+                          planValue: 'Terpakai ' + dPct + '%',
                           planSubtext: fmtDomReset(mDailyReset),
                           planUsedPercent: dPct,
-                          extraLabel: mPct !== null ? '每月上限' : null,
-                          extraValue: mPct !== null ? ('已使用 ' + mPct + '%') : null,
+                          extraLabel: mPct !== null ? 'Batas bulanan' : null,
+                          extraValue: mPct !== null ? ('Terpakai ' + mPct + '%') : null,
                           extraSubtext: mPct !== null ? fmtDomReset(mMonthlyReset) : null,
                           extraUsedPercent: mPct
                         }
                       : {
-                          planLabel: '每月上限',
-                          planValue: '已使用 ' + mPct + '%',
+                          planLabel: 'Batas bulanan',
+                          planValue: 'Terpakai ' + mPct + '%',
                           planSubtext: fmtDomReset(mMonthlyReset),
                           planUsedPercent: mPct,
                           extraLabel: null,
@@ -1024,9 +1024,9 @@ class AccountWebActivity : AppCompatActivity() {
                       if (max > 0) {
                         const pct = Math.max(0, Math.min(100, Math.round((cur / max) * 100)));
                         dObj = {
-                          planLabel: 'Hark 用量',
-                          planValue: '已使用 ' + pct + '%',
-                          planSubtext: '当前 ' + cur + ' / ' + max,
+                          planLabel: 'Penggunaan Hark',
+                          planValue: 'Terpakai ' + pct + '%',
+                          planSubtext: 'Saat ini ' + cur + ' / ' + max,
                           planUsedPercent: pct,
                           extraLabel: null,
                           extraValue: null,
@@ -1448,7 +1448,7 @@ class AccountWebActivity : AppCompatActivity() {
             AccountSessionCoordinator.emitSessionFailed(
                 spec.switchSeq,
                 spec.viewInstanceId,
-                "设备系统 WebView 不支持 MULTI_PROFILE",
+                AccountSessionLanguage.text("设备系统 WebView 不支持 MULTI_PROFILE", "Device system WebView does not support MULTI_PROFILE", "WebView sistem perangkat tidak mendukung MULTI_PROFILE"),
             )
             closingFromManager = true
             finish()
@@ -1467,7 +1467,7 @@ class AccountWebActivity : AppCompatActivity() {
                 AccountSessionCoordinator.emitSessionFailed(
                     spec.switchSeq,
                     spec.viewInstanceId,
-                    "Android WebView Profile 核对不匹配，已阻止加载",
+                    AccountSessionLanguage.text("Android WebView Profile 核对不匹配，已阻止加载", "Android WebView profile verification mismatch, loading blocked", "Verifikasi Profile Android WebView tidak cocok, pemuatan diblokir"),
                 )
                 closingFromManager = true
                 finish()
@@ -1543,7 +1543,7 @@ class AccountWebActivity : AppCompatActivity() {
                         AccountSessionCoordinator.emitSessionFailed(
                             spec.switchSeq,
                             spec.viewInstanceId,
-                            "顶层页面来源或资料归属核验未通过，已回退管理页",
+                            AccountSessionLanguage.text("顶层页面来源或资料归属核验未通过，已回退管理页", "Top-level page origin or data ownership verification failed, returned to the management page", "Verifikasi asal halaman teratas atau kepemilikan data gagal, kembali ke halaman pengelolaan"),
                         )
                         closeAndFinishFromManager()
                         return
@@ -1567,7 +1567,7 @@ class AccountWebActivity : AppCompatActivity() {
 
                 override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
                     if (view === mainWebView && currentSpec === spec) {
-                        AccountSessionCoordinator.emitSessionFailed(spec.switchSeq, spec.viewInstanceId, "账号页面已被系统回收，请重新打开")
+                        AccountSessionCoordinator.emitSessionFailed(spec.switchSeq, spec.viewInstanceId, AccountSessionLanguage.text("账号页面已被系统回收，请重新打开", "The account page was reclaimed by the system, please reopen it", "Halaman akun sudah diambil alih sistem, silakan buka lagi"))
                         closeAndFinishFromManager()
                     }
                     return true
@@ -1684,7 +1684,7 @@ class AccountWebActivity : AppCompatActivity() {
             AccountSessionCoordinator.emitSessionFailed(
                 spec.switchSeq,
                 spec.viewInstanceId,
-                "打开 Android WebView 会话失败: ${t.message ?: t.javaClass.simpleName}",
+                AccountSessionLanguage.text("打开 Android WebView 会话失败: ", "Failed to open the Android WebView session: ", "Gagal membuka sesi WebView Android: ") + (t.message ?: t.javaClass.simpleName),
             )
             closingFromManager = true
             finish()
@@ -2232,7 +2232,7 @@ class AccountWebActivity : AppCompatActivity() {
             AccountSessionCoordinator.emitExternalAuthUnavailable(
                 spec.switchSeq,
                 spec.viewInstanceId,
-                "Google OAuth 按政策需使用系统浏览器，请使用邮箱/手机号登录，或在账号设置中通过「导入 Cookie」载入登录态",
+                AccountSessionLanguage.text("Google OAuth 按政策需使用系统浏览器，请使用邮箱/手机号登录，或在账号设置中通过「导入 Cookie」载入登录态", "Google OAuth requires the system browser by policy. Please sign in with email or phone, or load the login state via “Import Cookies” in account settings", "Google OAuth menurut kebijakan harus memakai browser sistem. Silakan masuk dengan email atau nomor HP, atau muat status masuk lewat “Impor Cookie” di pengaturan akun"),
                 raw,
             )
             return true
@@ -2353,7 +2353,7 @@ class AccountWebActivity : AppCompatActivity() {
                 for (hop in 0 until 10) {
                     val scheme = currentUrl.protocol.lowercase()
                     if (scheme != "https" && scheme != "http") {
-                        throw IllegalArgumentException("不支持的下载地址协议")
+                        throw IllegalArgumentException(AccountSessionLanguage.text("不支持的下载地址协议", "Unsupported download address protocol", "Protokol alamat unduhan tidak didukung"))
                     }
                     val rawConn = if (downloadProxy != null) {
                         currentUrl.openConnection(downloadProxy)
@@ -2385,17 +2385,17 @@ class AccountWebActivity : AppCompatActivity() {
                     ) {
                         val loc = c.getHeaderField("Location")
                         c.disconnect()
-                        if (loc.isNullOrBlank()) throw IllegalStateException("下载重定向缺少目标地址")
+                        if (loc.isNullOrBlank()) throw IllegalStateException(AccountSessionLanguage.text("下载重定向缺少目标地址", "Download redirect is missing the target address", "Pengalihan unduhan tidak menyertakan alamat tujuan"))
                         currentUrl = URL(currentUrl, loc)
                         continue
                     }
                     activeConn = c
                     break
                 }
-                conn = activeConn ?: throw IllegalStateException("下载重定向次数过多")
+                conn = activeConn ?: throw IllegalStateException(AccountSessionLanguage.text("下载重定向次数过多", "Too many download redirects", "Terlalu banyak pengalihan unduhan"))
                 val status = conn.responseCode
                 if (status !in 200..299) {
-                    throw IllegalStateException("服务器返回错误状态（HTTP $status）")
+                    throw IllegalStateException(AccountSessionLanguage.text("服务器返回错误状态（HTTP $status）", "The server returned an error status (HTTP $status)", "Server mengembalikan status error (HTTP $status)"))
                 }
                 val contentDisp = conn.getHeaderField("Content-Disposition")
                 val serverMime = conn.contentType ?: declaredMime
@@ -2411,7 +2411,7 @@ class AccountWebActivity : AppCompatActivity() {
                 }
                 onDownloadCompleted(sessionGen, saved)
             } catch (t: Throwable) {
-                onDownloadFailed(sessionGen, t.message ?: "网络下载失败")
+                onDownloadFailed(sessionGen, t.message ?: AccountSessionLanguage.text("网络下载失败", "Network download failed", "Unduhan jaringan gagal"))
             } finally {
                 conn?.disconnect()
             }
@@ -2454,7 +2454,7 @@ class AccountWebActivity : AppCompatActivity() {
                 }
                 onDownloadCompleted(sessionGen, saved)
             } catch (t: Throwable) {
-                onDownloadFailed(sessionGen, t.message ?: "保存数据失败")
+                onDownloadFailed(sessionGen, t.message ?: AccountSessionLanguage.text("保存数据失败", "Failed to save data", "Gagal menyimpan data"))
             }
         }
     }
@@ -2515,7 +2515,7 @@ class AccountWebActivity : AppCompatActivity() {
                   bridge.finishBlobDownload(token, ${if (isPopup) "true" else "false"});
                 } catch (e) {
                   try {
-                    bridge.failBlobDownload(token, (e && e.message) ? String(e.message) : '读取 Blob 文件失败', ${if (isPopup) "true" else "false"});
+                    bridge.failBlobDownload(token, (e && e.message) ? String(e.message) : 'Gagal membaca file Blob', ${if (isPopup) "true" else "false"});
                   } catch (_) {}
                 }
               })();
@@ -2568,7 +2568,7 @@ class AccountWebActivity : AppCompatActivity() {
                 }
             } catch (t: Throwable) {
                 tempFile.delete()
-                onDownloadFailed(meta.generation, t.message ?: "无法创建临时下载文件")
+                onDownloadFailed(meta.generation, t.message ?: AccountSessionLanguage.text("无法创建临时下载文件", "Cannot create a temporary download file", "Tidak dapat membuat file unduhan sementara"))
             }
         }
 
@@ -2593,7 +2593,7 @@ class AccountWebActivity : AppCompatActivity() {
                         activeBlobSessions.remove(token)
                         runCatching { active.stream.close() }
                         active.tempFile.delete()
-                        onDownloadFailed(active.generation, "文件超过 256MB 大小限制")
+                        onDownloadFailed(active.generation, AccountSessionLanguage.text("文件超过 256MB 大小限制", "File exceeds the 256 MB size limit", "File melebihi batas ukuran 256 MB"))
                         return
                     }
                     active.stream.write(bytes)
@@ -2601,7 +2601,7 @@ class AccountWebActivity : AppCompatActivity() {
                 }
             } catch (t: Throwable) {
                 abortBlobSession(token)
-                onDownloadFailed(session.generation, t.message ?: "写入下载分片失败")
+                onDownloadFailed(session.generation, t.message ?: AccountSessionLanguage.text("写入下载分片失败", "Failed to write a download chunk", "Gagal menulis potongan unduhan"))
             }
         }
 
@@ -2637,7 +2637,7 @@ class AccountWebActivity : AppCompatActivity() {
                     }
                     onDownloadCompleted(session.generation, saved)
                 } catch (t: Throwable) {
-                    onDownloadFailed(session.generation, t.message ?: "导出文件失败")
+                    onDownloadFailed(session.generation, t.message ?: AccountSessionLanguage.text("导出文件失败", "Failed to export the file", "Gagal mengekspor file"))
                 } finally {
                     session.tempFile.delete()
                 }
@@ -2657,7 +2657,7 @@ class AccountWebActivity : AppCompatActivity() {
                 }
             }
             if (gen != null) {
-                onDownloadFailed(gen, reason.ifBlank { "下载失败" })
+                onDownloadFailed(gen, reason.ifBlank { AccountSessionLanguage.text("下载失败", "Download failed", "Unduhan gagal") })
             }
         }
     }
@@ -2684,7 +2684,7 @@ class AccountWebActivity : AppCompatActivity() {
         val buf = ByteArray(16 * 1024)
         while (true) {
             if (Thread.currentThread().isInterrupted || sessionGen != activeSessionGeneration.get()) {
-                throw InterruptedException("会话已切换")
+                throw InterruptedException(AccountSessionLanguage.text("会话已切换", "The session has switched", "Sesi sudah beralih"))
             }
             val n = input.read(buf)
             if (n <= 0) break
@@ -2708,11 +2708,11 @@ class AccountWebActivity : AppCompatActivity() {
                 put(MediaStore.Downloads.IS_PENDING, 1)
             }
             val itemUri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-                ?: throw IllegalStateException("无法创建系统下载目录文件")
+                ?: throw IllegalStateException(AccountSessionLanguage.text("无法创建系统下载目录文件", "Cannot create a file in the system downloads directory", "Tidak dapat membuat file di direktori unduhan sistem"))
             try {
                 resolver.openOutputStream(itemUri, "w")?.use { out ->
                     writer(out)
-                } ?: throw IllegalStateException("无法写入系统下载文件")
+                } ?: throw IllegalStateException(AccountSessionLanguage.text("无法写入系统下载文件", "Cannot write to the system download file", "Tidak dapat menulis ke file unduhan sistem"))
                 val doneValues = ContentValues().apply {
                     put(MediaStore.Downloads.IS_PENDING, 0)
                 }
