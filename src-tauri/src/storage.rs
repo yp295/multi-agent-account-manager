@@ -434,18 +434,6 @@ pub struct ExternalAgentRecord {
   pub created_at_ms: u64,
 }
 
-impl ExternalAgentRecord {
-  pub fn account_key(&self) -> AccountKey {
-    AccountKey {
-      provider_id: match self.kind {
-        ExternalAgentKind::OpenaiApi => ProviderId::api(),
-        ExternalAgentKind::LocalCli => ProviderId::cli(),
-      },
-      uuid: self.id.clone(),
-    }
-  }
-}
-
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GroupMediaAttachment {
@@ -735,7 +723,7 @@ fn parse_key_or_legacy_muse(val: &Value) -> Option<AccountKey> {
 fn migrate_from_value(root: Value) -> Result<(AccountsStoreFile, bool), String> {
   let obj = root
     .as_object()
-    .ok_or_else(|| "accounts.json 根节点不是对象".to_string())?;
+    .ok_or_else(|| "Node root accounts.json bukan objek".to_string())?;
 
   let file_version = obj
     .get("version")
@@ -746,90 +734,16 @@ fn migrate_from_value(root: Value) -> Result<(AccountsStoreFile, bool), String> 
   let mut dirty = file_version < STORE_VERSION;
   let is_legacy = dirty;
 
-  let mut custom_providers = Vec::new();
-  let mut valid_custom_ids = HashSet::new();
+  // Custom provider sudah tidak didukung lagi: entri lama dibuang saat migrasi.
+  let custom_providers: Vec<CustomProviderRecord> = Vec::new();
+  let valid_custom_ids: HashSet<String> = HashSet::new();
   if let Some(cp_arr) = obj
     .get("customProviders")
     .or_else(|| obj.get("custom_providers"))
     .and_then(|v| v.as_array())
   {
-    for cp_val in cp_arr {
-      if custom_providers.len() >= 30 {
-        dirty = true;
-        break;
-      }
-      let Some(cp_obj) = cp_val.as_object() else {
-        dirty = true;
-        continue;
-      };
-      let raw_id = cp_obj.get("id").and_then(|v| v.as_str()).unwrap_or("").trim();
-      let Some(pid) = ProviderId::parse(raw_id).filter(|p| p.is_custom()) else {
-        dirty = true;
-        continue;
-      };
-      if !valid_custom_ids.insert(pid.as_str().to_string()) {
-        dirty = true;
-        continue;
-      }
-      let name = cp_obj
-        .get("name")
-        .and_then(|v| v.as_str())
-        .map(|s| s.trim().chars().take(40).collect::<String>())
-        .unwrap_or_default();
-      let entry_url = cp_obj
-        .get("entryUrl")
-        .or_else(|| cp_obj.get("entry_url"))
-        .and_then(|v| v.as_str())
-        .map(str::trim)
-        .unwrap_or("");
-      let Ok(parsed_url) = url::Url::parse(entry_url) else {
-        valid_custom_ids.remove(pid.as_str());
-        dirty = true;
-        continue;
-      };
-      if parsed_url.scheme() != "https" || parsed_url.host_str().is_none_or(|h| h.trim().is_empty()) {
-        valid_custom_ids.remove(pid.as_str());
-        dirty = true;
-        continue;
-      }
-      let short_name = cp_obj
-        .get("shortName")
-        .or_else(|| cp_obj.get("short_name"))
-        .and_then(|v| v.as_str())
-        .map(|s| s.trim().chars().take(16).collect::<String>())
-        .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| name.chars().take(12).collect());
-      if name.is_empty() {
-        valid_custom_ids.remove(pid.as_str());
-        dirty = true;
-        continue;
-      }
-      let allowed_hosts = cp_obj
-        .get("allowedHosts")
-        .or_else(|| cp_obj.get("allowed_hosts"))
-        .and_then(|v| v.as_array())
-        .map(|arr| {
-          arr
-            .iter()
-            .filter_map(|v| v.as_str())
-            .map(|s| s.trim().trim_start_matches('.').to_ascii_lowercase())
-            .filter(|s| !s.is_empty())
-            .collect::<Vec<_>>()
-        })
-        .unwrap_or_default();
-      let created_at_ms = cp_obj
-        .get("createdAtMs")
-        .or_else(|| cp_obj.get("created_at_ms"))
-        .and_then(|v| v.as_u64())
-        .unwrap_or_else(now_ms);
-      custom_providers.push(CustomProviderRecord {
-        id: pid.as_str().to_string(),
-        name,
-        short_name,
-        entry_url: parsed_url.to_string(),
-        allowed_hosts,
-        created_at_ms,
-      });
+    if !cp_arr.is_empty() {
+      dirty = true;
     }
   }
 
@@ -839,27 +753,28 @@ fn migrate_from_value(root: Value) -> Result<(AccountsStoreFile, bool), String> 
     for item in arr {
       let item_obj = item
         .as_object()
-        .ok_or_else(|| "账号条目格式错误".to_string())?;
+        .ok_or_else(|| "Format entri akun salah".to_string())?;
       let raw_uuid = item_obj
         .get("uuid")
         .or_else(|| item_obj.get("id"))
         .and_then(|v| v.as_str())
-        .ok_or_else(|| "账号缺少 UUID".to_string())?;
-      let uuid = normalize_uuid(raw_uuid).ok_or_else(|| "账号 UUID 非法".to_string())?;
+        .ok_or_else(|| "Akun tidak punya UUID".to_string())?;
+      let uuid = normalize_uuid(raw_uuid).ok_or_else(|| "UUID akun tidak valid".to_string())?;
       let provider_id = match item_obj.get("providerId").or_else(|| item_obj.get("provider_id")) {
         Some(v) => {
-          let s = v.as_str().ok_or_else(|| "providerId 非法".to_string())?;
+          let s = v.as_str().ok_or_else(|| "providerId tidak valid".to_string())?;
           match ProviderId::parse(s) {
             Some(pid) => pid,
-            None if s.trim().to_ascii_lowercase().starts_with("custom-") => {
+            // Provider lain (hark/cue/xiaodou/dot/custom) sudah tidak didukung:
+            // akunnya dibuang saat migrasi, bukan menggagalkan load.
+            None => {
               dirty = true;
               continue;
             }
-            None => return Err(format!("未知服务标识: {s}")),
           }
         }
         None if is_legacy => ProviderId::muse(),
-        None => return Err("新版配置账号缺少 providerId".to_string()),
+        None => return Err("Akun di konfigurasi baru tidak punya providerId".to_string()),
       };
       if !provider_id.is_builtin() && !valid_custom_ids.contains(provider_id.as_str()) {
         dirty = true;
@@ -871,7 +786,7 @@ fn migrate_from_value(root: Value) -> Result<(AccountsStoreFile, bool), String> 
         .and_then(|v| v.as_str())
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| format!("账号 {}", &uuid[..8]));
+        .unwrap_or_else(|| format!("Akun {}", &uuid[..8]));
       let created_at_ms = item_obj
         .get("createdAtMs")
         .or_else(|| item_obj.get("created_at_ms"))
@@ -1346,14 +1261,10 @@ fn migrate_from_value(root: Value) -> Result<(AccountsStoreFile, bool), String> 
     }
   }
 
-  let mut valid_account_keys: HashSet<(ProviderId, String)> = accounts
+  let valid_account_keys: HashSet<(ProviderId, String)> = accounts
     .iter()
     .map(|a| (a.provider_id.clone(), a.uuid.clone()))
     .collect();
-  for ext in &external_agents {
-    let k = ext.account_key();
-    valid_account_keys.insert((k.provider_id, k.uuid));
-  }
   let mut group_chats = Vec::new();
   let mut seen_group_ids = HashSet::new();
   if let Some(arr) = obj
@@ -1466,7 +1377,7 @@ fn migrate_from_value(root: Value) -> Result<(AccountsStoreFile, bool), String> 
             GroupReplyStatus::Queued | GroupReplyStatus::Sending | GroupReplyStatus::Streaming => {
               dirty = true;
               if content.trim().is_empty() {
-                error.get_or_insert_with(|| "上次应用退出时未完成生成".to_string());
+                error.get_or_insert_with(|| "Pembuatan belum selesai saat aplikasi terakhir ditutup".to_string());
                 GroupReplyStatus::Error
               } else {
                 GroupReplyStatus::Done
@@ -1508,7 +1419,7 @@ fn migrate_from_value(root: Value) -> Result<(AccountsStoreFile, bool), String> 
             .and_then(|v| serde_json::from_value::<DirectApprovalRequest>(v.clone()).ok());
           let status = if status == GroupReplyStatus::WaitingApproval && pending_approval.is_none() {
             dirty = true;
-            error.get_or_insert_with(|| "上次授权请求状态不完整".to_string());
+            error.get_or_insert_with(|| "Status permintaan otorisasi terakhir tidak lengkap".to_string());
             GroupReplyStatus::Error
           } else {
             status
@@ -1739,20 +1650,10 @@ fn migrate_from_value(root: Value) -> Result<(AccountsStoreFile, bool), String> 
     .and_then(|v| serde_json::from_value::<Vec<CueDirectChatRecord>>(v.clone()).ok())
     .unwrap_or_default();
   cue_direct_chats.retain(|chat| {
-    let target_pid = chat.provider_id.clone().unwrap_or_else(ProviderId::cue);
-    let keep = if target_pid.is_external() {
-      external_agents.iter().any(|e| {
-        e.account_key()
-          == AccountKey {
-            provider_id: target_pid.clone(),
-            uuid: chat.account_uuid.clone(),
-          }
-      })
-    } else {
-      accounts
-        .iter()
-        .any(|a| a.provider_id == target_pid && a.uuid == chat.account_uuid)
-    };
+    let target_pid = chat.provider_id.clone().unwrap_or_else(ProviderId::muse);
+    let keep = accounts
+      .iter()
+      .any(|a| a.provider_id == target_pid && a.uuid == chat.account_uuid);
     if !keep {
       dirty = true;
     }
@@ -1766,14 +1667,14 @@ fn migrate_from_value(root: Value) -> Result<(AccountsStoreFile, bool), String> 
       ) {
         dirty = true;
         if msg.content.trim().is_empty() {
-          msg.error.get_or_insert_with(|| "上次应用退出时未完成生成".to_string());
+          msg.error.get_or_insert_with(|| "Pembuatan belum selesai saat aplikasi terakhir ditutup".to_string());
           msg.status = GroupReplyStatus::Error;
         } else {
           msg.status = GroupReplyStatus::Done;
         }
       } else if msg.status == GroupReplyStatus::WaitingApproval && msg.pending_approval.is_none() {
         dirty = true;
-        msg.error.get_or_insert_with(|| "上次授权请求状态不完整".to_string());
+        msg.error.get_or_insert_with(|| "Status permintaan otorisasi terakhir tidak lengkap".to_string());
         msg.status = GroupReplyStatus::Error;
       }
     }
@@ -1790,7 +1691,7 @@ fn migrate_from_value(root: Value) -> Result<(AccountsStoreFile, bool), String> 
         ) {
           dirty = true;
           if msg.content.trim().is_empty() {
-            msg.error.get_or_insert_with(|| "上次应用退出时未完成生成".to_string());
+            msg.error.get_or_insert_with(|| "Pembuatan belum selesai saat aplikasi terakhir ditutup".to_string());
             msg.status = GroupReplyStatus::Error;
           } else {
             msg.status = GroupReplyStatus::Done;
@@ -1836,9 +1737,9 @@ fn migrate_from_value(root: Value) -> Result<(AccountsStoreFile, bool), String> 
 
 pub fn save_store_atomic(path: &Path, store: &AccountsStoreFile) -> Result<(), String> {
   if let Some(parent) = path.parent() {
-    fs::create_dir_all(parent).map_err(|e| format!("创建配置目录失败: {e}"))?;
+    fs::create_dir_all(parent).map_err(|e| format!("Gagal membuat direktori konfigurasi: {e}"))?;
   }
-  let bytes = serde_json::to_vec_pretty(store).map_err(|e| format!("序列化配置失败: {e}"))?;
+  let bytes = serde_json::to_vec_pretty(store).map_err(|e| format!("Gagal menyerikan konfigurasi: {e}"))?;
   let tmp_name = format!(
     ".accounts.json.tmp.{}",
     Uuid::new_v4().simple()
@@ -1846,18 +1747,18 @@ pub fn save_store_atomic(path: &Path, store: &AccountsStoreFile) -> Result<(), S
   let tmp_path = path.with_file_name(tmp_name);
 
   {
-    let mut file = File::create(&tmp_path).map_err(|e| format!("创建临时配置文件失败: {e}"))?;
+    let mut file = File::create(&tmp_path).map_err(|e| format!("Gagal membuat file konfigurasi sementara: {e}"))?;
     file
       .write_all(&bytes)
-      .map_err(|e| format!("写入临时配置文件失败: {e}"))?;
+      .map_err(|e| format!("Gagal menulis file konfigurasi sementara: {e}"))?;
     file
       .sync_all()
-      .map_err(|e| format!("同步临时配置文件失败: {e}"))?;
+      .map_err(|e| format!("Gagal menyinkronkan file konfigurasi sementara: {e}"))?;
   }
 
   fs::rename(&tmp_path, path).map_err(|e| {
     let _ = fs::remove_file(&tmp_path);
-    format!("原子替换 accounts.json 失败: {e}")
+    format!("Gagal mengganti accounts.json secara atomik: {e}")
   })
 }
 
@@ -1876,7 +1777,7 @@ pub fn load_or_migrate_store(path: &Path) -> LoadedAccountsStore {
       return LoadedAccountsStore {
         store: AccountsStoreFile::default(),
         conflicts: Vec::new(),
-        startup_notice: Some(format!("读取 accounts.json 失败，已回退管理页: {err}")),
+        startup_notice: Some(format!("Gagal membaca accounts.json, kembali ke halaman pengelola: {err}")),
       };
     }
   };
@@ -1887,7 +1788,7 @@ pub fn load_or_migrate_store(path: &Path) -> LoadedAccountsStore {
       return LoadedAccountsStore {
         store: AccountsStoreFile::default(),
         conflicts: Vec::new(),
-        startup_notice: Some("本地 accounts.json 配置损坏，已回退管理页".to_string()),
+        startup_notice: Some("Konfigurasi accounts.json lokal rusak, kembali ke halaman pengelola".to_string()),
       };
     }
   };
@@ -1898,7 +1799,7 @@ pub fn load_or_migrate_store(path: &Path) -> LoadedAccountsStore {
       return LoadedAccountsStore {
         store: AccountsStoreFile::default(),
         conflicts: Vec::new(),
-        startup_notice: Some(format!("解析 accounts.json 失败（{reason}），已回退管理页")),
+        startup_notice: Some(format!("Gagal mengurai accounts.json ({reason}), kembali ke halaman pengelola")),
       };
     }
   };
@@ -1909,7 +1810,7 @@ pub fn load_or_migrate_store(path: &Path) -> LoadedAccountsStore {
     return LoadedAccountsStore {
       store,
       conflicts,
-      startup_notice: Some("检测到账号 UUID 归属冲突，已停留在管理页等待处理".to_string()),
+      startup_notice: Some("Terdeteksi konflik kepemilikan UUID akun, tetap di halaman pengelola menunggu penanganan".to_string()),
     };
   }
 
@@ -1918,7 +1819,7 @@ pub fn load_or_migrate_store(path: &Path) -> LoadedAccountsStore {
       return LoadedAccountsStore {
         store,
         conflicts: Vec::new(),
-        startup_notice: Some(format!("旧版 Muse 配置原子迁移写盘失败: {err}")),
+        startup_notice: Some(format!("Gagal menulis migrasi atomik konfigurasi Muse lama: {err}")),
       };
     }
   }
@@ -1979,7 +1880,7 @@ mod tests {
   }
 
   #[test]
-  fn migrate_custom_providers_settings_and_drops_orphans() {
+  fn migrate_drops_custom_providers_and_orphan_accounts() {
     let raw = json!({
       "version": 2,
       "customProviders": [
@@ -2018,15 +1919,11 @@ mod tests {
 
     let (store, dirty) = migrate_from_value(raw).expect("custom provider store should migrate cleanly");
     assert!(dirty);
-    assert_eq!(store.custom_providers.len(), 1);
-    assert_eq!(store.custom_providers[0].id, "custom-abcd1234");
-    assert_eq!(
-      store.last_committed.as_ref().map(|k| k.provider_id.as_str()),
-      Some("custom-abcd1234")
-    );
-    assert_eq!(store.accounts.len(), 2);
+    // Custom provider sudah tidak didukung: entri + akun + lastCommitted-nya dibuang.
+    assert_eq!(store.custom_providers.len(), 0);
+    assert!(store.last_committed.is_none());
+    assert_eq!(store.accounts.len(), 1);
     assert_eq!(store.accounts[0].alias, "m1");
-    assert_eq!(store.accounts[1].alias, "gemini1");
     assert!(!store.settings.minimize_to_tray);
     assert_eq!(store.settings.global_shortcut, "Alt+Space");
   }
@@ -2335,18 +2232,18 @@ mod tests {
   }
 
   #[test]
-  fn migrate_lightweight_chat_and_multi_provider_direct_chats() {
+  fn migrate_lightweight_chat_and_direct_chats() {
     let raw = json!({
       "version": 2,
       "accounts": [
         {
-          "providerId": "cue",
+          "providerId": "muse",
           "uuid": "00000000-0000-4000-8000-000000000061",
           "alias": "c1",
           "authState": "authenticated"
         },
         {
-          "providerId": "hark",
+          "providerId": "muse",
           "uuid": "00000000-0000-4000-8000-000000000062",
           "alias": "h1",
           "authState": "authenticated",
@@ -2366,9 +2263,9 @@ mod tests {
           "messages": []
         },
         {
-          "providerId": "hark",
+          "providerId": "muse",
           "accountUuid": "00000000-0000-4000-8000-000000000062",
-          "threadUrl": "https://app.hark.com/chat/1",
+          "threadUrl": "https://muse.ai/c/1",
           "messages": []
         },
         {
@@ -2387,7 +2284,7 @@ mod tests {
     assert_eq!(store.cue_direct_chats[0].provider_id, None);
     assert_eq!(
       store.cue_direct_chats[1].provider_id,
-      Some(crate::providers::ProviderId::hark())
+      Some(crate::providers::ProviderId::muse())
     );
   }
 

@@ -112,112 +112,8 @@ pub fn builtin_site_adapters() -> Vec<SiteAdapterConfig> {
       async_agent: true,
     },
     SiteAdapterConfig {
-      id: "hark".to_string(),
-      name: "Hark".to_string(),
-      host_patterns: svec(&["app.hark.com", "*.hark.com", "hark.com"]),
-      composer_selectors: svec(&["textarea[placeholder*=\"消息\"]", "textarea"]),
-      send_button_selectors: svec(&["button[type=\"submit\"]", "button[aria-label*=\"发送\"]"]),
-      stop_button_selectors: svec(&[
-        "button[aria-label*=\"停止\"]",
-        "button[data-testid*=\"stop\" i]",
-      ]),
-      message_list_selectors: svec(&["[data-testid=\"message-list\"]"]),
-      assistant_message_selectors: svec(&[
-        "[data-message-author-role=\"assistant\"]",
-        "[data-testid*=\"assistant\" i]",
-      ]),
-      new_chat_selectors: Vec::new(),
-      new_chat_url: None,
-      thread_url_patterns: Vec::new(),
-      transient_status_words: svec(&[
-        "已阅读",
-        "给 Hark 发消息",
-        "Hark",
-        "正在搜索网页",
-        "正在搜索",
-        "搜索中",
-        "正在思考",
-        "思考中",
-      ]),
-      chat_api_patterns: svec(&["/api/messages/send", "/api/messages/", "/api/chat"]),
-      prefer_enter_submit: false,
-      async_agent: true,
-    },
-    SiteAdapterConfig {
-      id: "cue".to_string(),
-      name: "Cue".to_string(),
-      host_patterns: svec(&["cue.im", "*.cue.im", "manus.im", "*.manus.im"]),
-      composer_selectors: svec(&[
-        "textarea",
-        "[contenteditable=\"true\"]",
-        "[role=\"textbox\"]",
-      ]),
-      send_button_selectors: svec(&[
-        "button[data-testid*=\"send\" i]",
-        "button[aria-label*=\"Send\" i]",
-        "button[aria-label*=\"发送\"]",
-        "button[type=\"submit\"]",
-      ]),
-      stop_button_selectors: svec(&[
-        "button[aria-label*=\"Stop\" i]",
-        "button[aria-label*=\"停止\"]",
-        "button[data-testid*=\"stop\" i]",
-      ]),
-      message_list_selectors: svec(&["main", "[role=\"main\"]"]),
-      assistant_message_selectors: svec(&[
-        "[data-message-author-role=\"assistant\"]",
-        "[data-testid*=\"assistant\" i]",
-      ]),
-      new_chat_selectors: Vec::new(),
-      new_chat_url: None,
-      thread_url_patterns: svec(&["/chat/"]),
-      transient_status_words: svec(&[
-        "Cue",
-        "Manus",
-        "Thinking",
-        "Working",
-        "正在思考",
-        "思考中",
-      ]),
-      chat_api_patterns: svec(&["/agents.v1.AgentsService/", "/session.v1.SessionService/"]),
-      prefer_enter_submit: true,
-      async_agent: true,
-    },
-    SiteAdapterConfig {
-      id: "dot".to_string(),
-      name: "ChatGPT · Dot".to_string(),
-      host_patterns: svec(&["chatgpt.com", "*.chatgpt.com"]),
-      composer_selectors: svec(&[
-        "#prompt-textarea",
-        "textarea[data-id]",
-        "div[contenteditable=\"true\"][id=\"prompt-textarea\"]",
-        "textarea",
-      ]),
-      send_button_selectors: svec(&[
-        "button[data-testid=\"send-button\"]",
-        "button[aria-label*=\"Send\" i]",
-        "button[type=\"submit\"]",
-      ]),
-      stop_button_selectors: svec(&[
-        "button[data-testid=\"stop-button\"]",
-        "button[aria-label*=\"Stop\" i]",
-      ]),
-      message_list_selectors: svec(&["main", "[role=\"main\"]"]),
-      assistant_message_selectors: svec(&[
-        "[data-message-author-role=\"assistant\"]",
-        "[data-testid*=\"conversation-turn\" i]",
-      ]),
-      new_chat_selectors: svec(&["a[href=\"/dots\"]", "button[aria-label*=\"New\" i]"]),
-      new_chat_url: Some("https://chatgpt.com/dots".to_string()),
-      thread_url_patterns: svec(&["/dots/", "/c/"]),
-      transient_status_words: svec(&["Thinking", "Working", "Searching", "正在思考"]),
-      chat_api_patterns: svec(&["/grpc", "/backend-api/", "/api/auth/session"]),
-      prefer_enter_submit: true,
-      async_agent: true,
-    },
-    SiteAdapterConfig {
       id: "generic".to_string(),
-      name: "通用适配兜底".to_string(),
+      name: "Adapter Umum (Fallback)".to_string(),
       host_patterns: svec(&["*"]),
       composer_selectors: svec(&[
         "textarea",
@@ -278,24 +174,24 @@ fn parse_overrides_str(raw: &str) -> Result<Vec<SiteAdapterConfig>, String> {
     return Ok(Vec::new());
   }
   let val: Value =
-    serde_json::from_str(trimmed).map_err(|e| format!("站点适配 JSON 语法错误: {e}"))?;
+    serde_json::from_str(trimmed).map_err(|e| format!("Sintaks JSON adapter situs salah: {e}"))?;
   let list_val = if val.is_array() {
     val
   } else if let Some(arr) = val.get("adapters").and_then(|v| v.as_array()) {
     Value::Array(arr.clone())
   } else {
-    return Err("站点适配 JSON 必须是数组或包含 adapters 数组的对象".to_string());
+    return Err("JSON adapter situs harus berupa array atau objek yang berisi array adapters".to_string());
   };
   let mut parsed: Vec<SiteAdapterConfig> = serde_json::from_value(list_val)
-    .map_err(|e| format!("站点适配字段格式无效: {e}"))?;
+    .map_err(|e| format!("Format field adapter situs tidak valid: {e}"))?;
   for item in &mut parsed {
     item.id = item.id.trim().to_string();
     item.name = item.name.trim().to_string();
     if item.id.is_empty() || item.name.is_empty() {
-      return Err("每个站点适配规则都必须包含非空的 id 和 name".to_string());
+      return Err("Setiap aturan adapter situs harus berisi id dan name yang tidak kosong".to_string());
     }
     if item.host_patterns.is_empty() {
-      return Err(format!("站点规则「{}」至少需要一个 hostPatterns", item.id));
+      return Err(format!("Aturan situs \"{}\" butuh minimal satu hostPatterns", item.id));
     }
   }
   Ok(parsed)
@@ -385,21 +281,21 @@ pub fn validate_and_save_overrides(
   let parsed = parse_overrides_str(trimmed)?;
   let path = override_file_path(app_data_dir);
   if let Some(parent) = path.parent() {
-    fs::create_dir_all(parent).map_err(|e| format!("创建配置目录失败: {e}"))?;
+    fs::create_dir_all(parent).map_err(|e| format!("Gagal membuat direktori konfigurasi: {e}"))?;
   }
   let pretty =
-    serde_json::to_vec_pretty(&parsed).map_err(|e| format!("序列化站点规则失败: {e}"))?;
+    serde_json::to_vec_pretty(&parsed).map_err(|e| format!("Gagal menyerikan aturan situs: {e}"))?;
   let tmp_path = path.with_file_name(format!(".site_adapters.tmp.{}", Uuid::new_v4().simple()));
   {
-    let mut f = File::create(&tmp_path).map_err(|e| format!("创建临时规则文件失败: {e}"))?;
+    let mut f = File::create(&tmp_path).map_err(|e| format!("Gagal membuat file aturan sementara: {e}"))?;
     f.write_all(&pretty)
-      .map_err(|e| format!("写入规则文件失败: {e}"))?;
+      .map_err(|e| format!("Gagal menulis file aturan: {e}"))?;
     f.sync_all()
-      .map_err(|e| format!("同步规则文件失败: {e}"))?;
+      .map_err(|e| format!("Gagal menyinkronkan file aturan: {e}"))?;
   }
   fs::rename(&tmp_path, &path).map_err(|e| {
     let _ = fs::remove_file(&tmp_path);
-    format!("替换 site_adapters.json 失败: {e}")
+    format!("Gagal mengganti site_adapters.json: {e}")
   })?;
   Ok(get_adapters_snapshot(app_data_dir))
 }
@@ -407,7 +303,7 @@ pub fn validate_and_save_overrides(
 pub fn reset_overrides(app_data_dir: &Path) -> Result<SiteAdaptersSnapshot, String> {
   let path = override_file_path(app_data_dir);
   if path.exists() {
-    fs::remove_file(&path).map_err(|e| format!("删除自定义站点规则失败: {e}"))?;
+    fs::remove_file(&path).map_err(|e| format!("Gagal menghapus aturan situs kustom: {e}"))?;
   }
   Ok(get_adapters_snapshot(app_data_dir))
 }
@@ -709,7 +605,7 @@ mod tests {
     let dir = temp_dir("adapters-builtin");
     assert_eq!(resolve_adapter_for_host(&dir, "muse.ai").id, "muse");
     assert_eq!(resolve_adapter_for_host(&dir, "sub.muse.ai").id, "muse");
-    assert_eq!(resolve_adapter_for_host(&dir, "app.hark.com").id, "hark");
+    assert_eq!(resolve_adapter_for_host(&dir, "app.hark.com").id, "generic");
     assert_eq!(resolve_adapter_for_host(&dir, "unknown.example.org").id, "generic");
     let _ = fs::remove_dir_all(&dir);
   }

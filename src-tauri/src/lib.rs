@@ -1,11 +1,7 @@
 mod group_transport;
 mod platform;
 mod protocol_client;
-mod protocol_cue;
-mod protocol_dot;
-mod protocol_hark;
 mod protocol_muse;
-mod protocol_xiaodou;
 mod providers;
 mod proxy_bridge;
 mod session_manager;
@@ -21,7 +17,7 @@ use session_manager::{
 };
 use site_adapters::SiteAdaptersSnapshot;
 use storage::{
-  AccountKey, ExternalAgentKind, GroupMemberRole, GroupSharedSkill, GroupWorkflowMode,
+  AccountKey, GroupMemberRole, GroupSharedSkill, GroupWorkflowMode,
   SubscriptionNode,
 };
 use sync_bundle::{
@@ -123,7 +119,7 @@ async fn copy_account_cookie(
   uuid: String,
 ) -> Result<(), String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以复制 Cookie".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa menyalin Cookie".to_string());
   }
   mgr.copy_account_cookie(&app, &provider_id, &uuid).await
 }
@@ -138,7 +134,7 @@ async fn import_account_cookies(
   raw_cookies: String,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以导入 Cookie".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengimpor Cookie".to_string());
   }
   mgr
     .import_account_cookies(&app, &provider_id, &uuid, &raw_cookies)
@@ -146,313 +142,31 @@ async fn import_account_cookies(
 }
 
 #[tauri::command]
-async fn start_cue_browser_login(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  uuid: String,
-) -> Result<ManagerSnapshot, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以发起 Cue 登录".to_string());
-  }
-  mgr.start_cue_browser_login(&app, &uuid).await
-}
-
 #[tauri::command]
-async fn import_cue_token_or_cookies(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  uuid: String,
-  raw_input: String,
-) -> Result<ManagerSnapshot, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以导入 Cue 凭据".to_string());
-  }
-  mgr.import_cue_token_or_cookies(&app, &uuid, &raw_input).await
-}
-
 #[tauri::command]
-async fn refresh_cue_account_status(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  uuid: String,
-) -> Result<ManagerSnapshot, String> {
-  mgr.refresh_cue_account_status(&app, &uuid).await
-}
-
 #[tauri::command]
-async fn sync_cue_agents(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  uuid: String,
-) -> Result<ManagerSnapshot, String> {
-  mgr.sync_cue_agents(&app, &uuid).await
-}
-
 #[tauri::command]
-async fn select_cue_agent(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  uuid: String,
-  agent_uid: String,
-) -> Result<ManagerSnapshot, String> {
-  mgr.select_cue_agent(&app, &uuid, &agent_uid).await
-}
-
 #[tauri::command]
-async fn save_cue_custom_role(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  uuid: String,
-  role_id: Option<String>,
-  name: String,
-  session_uid: Option<String>,
-  role_prompt: Option<String>,
-) -> Result<ManagerSnapshot, String> {
-  mgr
-    .save_cue_custom_role(
-      &app,
-      &uuid,
-      role_id.as_deref(),
-      &name,
-      session_uid.as_deref(),
-      role_prompt.as_deref(),
-    )
-    .await
-}
-
 #[tauri::command]
-async fn delete_cue_custom_role(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  uuid: String,
-  role_id: String,
-) -> Result<ManagerSnapshot, String> {
-  mgr.delete_cue_custom_role(&app, &uuid, &role_id).await
-}
-
 #[tauri::command]
-async fn logout_cue_account(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  uuid: String,
-) -> Result<ManagerSnapshot, String> {
-  mgr.logout_cue_account(&app, &uuid).await
-}
-
 #[tauri::command]
-async fn start_xiaodou_qr_login(
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  uuid: String,
-) -> Result<session_manager::XiaodouQrStartResult, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以发起小豆扫码登录".to_string());
-  }
-  mgr.start_xiaodou_qr_login(&uuid).await
-}
-
 #[tauri::command]
-async fn poll_xiaodou_qr_login(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  uuid: String,
-  token: String,
-) -> Result<session_manager::XiaodouQrPollResult, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以轮询小豆扫码状态".to_string());
-  }
-  mgr.poll_xiaodou_qr_login(&app, &uuid, &token).await
-}
-
 #[tauri::command]
-async fn logout_xiaodou_account(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  uuid: String,
-) -> Result<ManagerSnapshot, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以退出小豆账号".to_string());
-  }
-  mgr.logout_xiaodou_account(&app, &uuid).await
-}
-
 #[tauri::command]
-async fn start_dot_browser_login(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  uuid: String,
-) -> Result<ManagerSnapshot, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以发起 ChatGPT Dot 授权登录".to_string());
-  }
-  mgr.start_dot_browser_login(&app, &uuid).await
-}
-
 #[tauri::command]
-async fn cancel_dot_browser_login(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  uuid: String,
-) -> Result<ManagerSnapshot, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以取消 ChatGPT Dot 登录等待".to_string());
-  }
-  mgr.cancel_dot_browser_login(&app, &uuid).await
-}
-
 #[tauri::command]
-async fn complete_dot_oauth_callback(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  uuid: String,
-  input: String,
-) -> Result<ManagerSnapshot, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以导入 ChatGPT Dot 授权凭据".to_string());
-  }
-  mgr.complete_dot_oauth_callback(&app, &uuid, &input).await
-}
-
 #[tauri::command]
-async fn logout_dot_account(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  uuid: String,
-) -> Result<ManagerSnapshot, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以退出 ChatGPT Dot 账号".to_string());
-  }
-  mgr.logout_dot_account(&app, &uuid).await
-}
-
 #[tauri::command]
-async fn send_xiaodou_sms_code(
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  uuid: String,
-  mobile: String,
-) -> Result<session_manager::XiaodouSmsSendResponse, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以发送小豆短信验证码".to_string());
-  }
-  mgr.send_xiaodou_sms_code(&uuid, &mobile).await
-}
-
 #[tauri::command]
-async fn login_xiaodou_sms_code(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  uuid: String,
-  mobile: String,
-  code: String,
-) -> Result<ManagerSnapshot, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以登录小豆账号".to_string());
-  }
-  mgr.login_xiaodou_sms_code(&app, &uuid, &mobile, &code).await
-}
-
 #[tauri::command]
-async fn open_xiaodou_sso_login(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  uuid: String,
-) -> Result<ManagerSnapshot, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以打开小豆认证窗口".to_string());
-  }
-  mgr.open_xiaodou_sso_login(&app, &uuid).await
-}
-
 #[tauri::command]
-async fn check_xiaodou_login_status(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  uuid: String,
-) -> Result<ManagerSnapshot, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以同步小豆登录态".to_string());
-  }
-  mgr.check_xiaodou_login_status(&app, &uuid).await
-}
-
 #[tauri::command]
-async fn cancel_cue_browser_waiting(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  uuid: String,
-) -> Result<ManagerSnapshot, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以取消浏览器等待".to_string());
-  }
-  mgr.cancel_cue_browser_waiting(&app, &uuid).await
-}
-
 #[tauri::command]
-async fn reopen_hark_browser_login(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  uuid: String,
-) -> Result<ManagerSnapshot, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以拉起 Hark 登录".to_string());
-  }
-  mgr.reopen_hark_browser_login(&app, &uuid).await
-}
-
 #[tauri::command]
-async fn cancel_hark_browser_waiting(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  uuid: String,
-) -> Result<ManagerSnapshot, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以取消浏览器等待".to_string());
-  }
-  mgr.cancel_hark_browser_waiting(&app, &uuid).await
-}
-
 #[tauri::command]
-async fn send_cue_direct_message(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  uuid: String,
-  content: String,
-) -> Result<ManagerSnapshot, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以发送 Cue 单聊消息".to_string());
-  }
-  mgr.send_cue_direct_message(&app, &uuid, &content).await
-}
-
 #[tauri::command]
-async fn clear_cue_direct_chat(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  uuid: String,
-) -> Result<ManagerSnapshot, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以开启 Cue 新对话".to_string());
-  }
-  mgr.clear_cue_direct_chat(&app, &uuid).await
-}
-
+#[tauri::command]
+#[tauri::command]
 #[tauri::command]
 async fn set_account_lightweight_chat(
   app: AppHandle,
@@ -463,14 +177,13 @@ async fn set_account_lightweight_chat(
   enabled: bool,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以切换轻量单聊模式".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengganti mode chat ringan".to_string());
   }
   mgr
     .set_account_lightweight_chat(&app, &provider_id, &uuid, enabled)
     .await
 }
 
-#[tauri::command]
 async fn send_direct_message(
   app: AppHandle,
   mgr: State<'_, Arc<SessionManager>>,
@@ -481,7 +194,7 @@ async fn send_direct_message(
   attachments: Option<Vec<crate::protocol_client::DirectUploadAttachment>>,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以发送单聊消息".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengirim pesan chat pribadi".to_string());
   }
   mgr
     .send_direct_message(&app, &provider_id, &uuid, &content, attachments)
@@ -499,7 +212,7 @@ async fn resolve_direct_approval(
   decision: String,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以处理单聊授权".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa memproses persetujuan chat pribadi".to_string());
   }
   mgr
     .resolve_direct_approval(&app, &provider_id, &uuid, &msg_id, &decision)
@@ -515,7 +228,7 @@ async fn clear_direct_chat(
   uuid: String,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以开启新对话".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa memulai percakapan baru".to_string());
   }
   mgr.clear_direct_chat(&app, &provider_id, &uuid).await
 }
@@ -530,7 +243,7 @@ async fn cancel_direct_message(
   msg_id: String,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以停止单聊回复".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa menghentikan balasan chat pribadi".to_string());
   }
   mgr
     .cancel_direct_message(&app, &provider_id, &uuid, &msg_id)
@@ -547,7 +260,7 @@ async fn retry_direct_message(
   msg_id: String,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以重试单聊回复".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mencoba lagi balasan chat pribadi".to_string());
   }
   mgr
     .retry_direct_message(&app, &provider_id, &uuid, &msg_id)
@@ -563,7 +276,7 @@ async fn export_chat_markdown(
   content: String,
 ) -> Result<session_manager::ExportChatMarkdownResponse, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以导出对话记录".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengekspor riwayat percakapan".to_string());
   }
   mgr.export_chat_markdown(&app, &filename, &content).await
 }
@@ -576,7 +289,7 @@ async fn set_protocol_capture_enabled(
   enabled: bool,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以切换协议抓包诊断".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengganti diagnosis tangkapan protokol".to_string());
   }
   mgr.set_protocol_capture_enabled(&app, enabled).await
 }
@@ -588,7 +301,7 @@ async fn export_protocol_capture(
   webview: tauri::Webview,
 ) -> Result<session_manager::ExportProtocolCaptureResponse, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以导出协议抓包日志".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengekspor log tangkapan protokol".to_string());
   }
   mgr.export_protocol_capture(&app).await
 }
@@ -611,7 +324,7 @@ async fn reorder_accounts(
   ordered_uuids: Vec<String>,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以调整账号顺序".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengatur urutan akun".to_string());
   }
   mgr.reorder_accounts(&provider_id, ordered_uuids).await
 }
@@ -623,7 +336,7 @@ async fn reveal_downloaded_file(
   download_id: u64,
 ) -> Result<(), String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以打开下载文件夹".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa membuka folder unduhan".to_string());
   }
   mgr.reveal_downloaded_file(download_id).await
 }
@@ -656,7 +369,7 @@ async fn set_ui_zoom(
   persist: Option<bool>,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以修改缩放比例".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengubah rasio zoom".to_string());
   }
   mgr
     .set_ui_zoom(&app, zoom_percent, persist.unwrap_or(true))
@@ -695,7 +408,7 @@ async fn set_app_theme(
   effective_dark: bool,
 ) -> Result<(), String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以切换应用主题".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengganti tema aplikasi".to_string());
   }
   mgr.set_app_theme(&app, &mode, effective_dark).await
 }
@@ -782,7 +495,7 @@ async fn test_account_proxy(
   proxy_via_relay: Option<bool>,
 ) -> Result<ProxyTestResult, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以测试代理连接".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa menguji koneksi proxy".to_string());
   }
   mgr
     .test_account_proxy(
@@ -809,7 +522,7 @@ async fn update_relay_proxy_settings(
   bypass_tun: Option<bool>,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以配置全局前置线路代理".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengonfigurasi proxy jalur depan global".to_string());
   }
   mgr
     .update_relay_proxy_settings(
@@ -830,7 +543,7 @@ async fn fetch_subscription_nodes(
   source: String,
 ) -> Result<Vec<SubscriptionNode>, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以拉取订阅节点".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengambil node langganan".to_string());
   }
   mgr.fetch_subscription_nodes(&source).await
 }
@@ -852,7 +565,7 @@ async fn save_proxy_pool(
   bypass_tun: Option<bool>,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以配置代理池".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengonfigurasi pool proxy".to_string());
   }
   mgr
     .save_proxy_pool(
@@ -878,7 +591,7 @@ async fn delete_proxy_pool(
   pool_id: String,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以删除代理池".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa menghapus pool proxy".to_string());
   }
   mgr.delete_proxy_pool(&app, &pool_id).await
 }
@@ -894,7 +607,7 @@ async fn test_proxy_pool(
   bypass_tun: Option<bool>,
 ) -> Result<Vec<session_manager::ProxyPoolNodeTestResult>, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以测速代理池".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa menguji kecepatan pool proxy".to_string());
   }
   mgr
     .test_proxy_pool(
@@ -914,7 +627,7 @@ async fn check_accounts_proxy_health(
   provider_id: String,
 ) -> Result<Vec<session_manager::AccountProxyHealthResult>, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以检测代理延迟".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mendeteksi latensi proxy".to_string());
   }
   mgr.check_accounts_proxy_health(&provider_id).await
 }
@@ -928,7 +641,7 @@ async fn reload_account(
   uuid: String,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以刷新账号".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa menyegarkan akun".to_string());
   }
   mgr.reload_account(&app, &provider_id, &uuid).await
 }
@@ -942,7 +655,7 @@ async fn clear_account_data(
   uuid: String,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以清理账号缓存".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa membersihkan cache akun".to_string());
   }
   mgr.clear_account_data(&app, &provider_id, &uuid).await
 }
@@ -969,7 +682,7 @@ async fn update_app_settings(
   notify_only_when_background: Option<bool>,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以修改应用设置".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengubah pengaturan aplikasi".to_string());
   }
   mgr
     .update_app_settings(
@@ -1002,7 +715,7 @@ async fn test_reply_notification(
   enable_sound: bool,
 ) -> Result<(), String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以测试通知".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa menguji notifikasi".to_string());
   }
   mgr.test_reply_notification(&app, enable_popup, enable_sound).await
 }
@@ -1017,7 +730,7 @@ async fn switch_direct_chat_topic(
   topic_id: String,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以切换对话话题".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengganti topik percakapan".to_string());
   }
   mgr
     .switch_direct_chat_topic(&app, &provider_id, &uuid, &topic_id)
@@ -1034,7 +747,7 @@ async fn delete_direct_chat_topic(
   topic_id: String,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以删除历史话题".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa menghapus topik riwayat".to_string());
   }
   mgr
     .delete_direct_chat_topic(&app, &provider_id, &uuid, &topic_id)
@@ -1052,7 +765,7 @@ async fn save_prompt_template(
   content: String,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以保存提示词模板".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa menyimpan template prompt".to_string());
   }
   mgr
     .save_prompt_template(&app, id.as_deref(), &shortcut, &title, &content)
@@ -1067,48 +780,13 @@ async fn delete_prompt_template(
   id: String,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以删除提示词模板".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa menghapus template prompt".to_string());
   }
   mgr.delete_prompt_template(&app, &id).await
 }
 
 #[tauri::command]
-async fn add_custom_provider(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  name: String,
-  short_name: Option<String>,
-  entry_url: String,
-  allowed_hosts: Option<Vec<String>>,
-) -> Result<ManagerSnapshot, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以添加自定义站点".to_string());
-  }
-  mgr
-    .add_custom_provider(
-      &app,
-      &name,
-      short_name.as_deref(),
-      &entry_url,
-      allowed_hosts.unwrap_or_default(),
-    )
-    .await
-}
-
 #[tauri::command]
-async fn delete_custom_provider(
-  app: AppHandle,
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  provider_id: String,
-) -> Result<ManagerSnapshot, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以删除自定义站点".to_string());
-  }
-  mgr.delete_custom_provider(&app, &provider_id).await
-}
-
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 async fn update_webdav_auto_sync(
@@ -1126,7 +804,7 @@ async fn update_webdav_auto_sync(
   auto_include_proxy: bool,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以配置 WebDAV 自动同步".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengonfigurasi sinkronisasi otomatis WebDAV".to_string());
   }
   mgr
     .update_webdav_auto_sync(
@@ -1154,7 +832,7 @@ async fn export_sync_bundle(
   account_keys: Option<Vec<String>>,
 ) -> Result<ExportSyncBundleResponse, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以导出同步备份".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengekspor cadangan sinkronisasi".to_string());
   }
   mgr
     .export_sync_bundle(
@@ -1176,7 +854,7 @@ async fn import_sync_bundle(
   include_proxy: Option<bool>,
 ) -> Result<ImportSyncBundleResponse, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以导入同步备份".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengimpor cadangan sinkronisasi".to_string());
   }
   mgr
     .import_sync_bundle(&app, bundle_json, passphrase, include_proxy.unwrap_or(false))
@@ -1193,7 +871,7 @@ async fn start_lan_sync_share(
   account_keys: Option<Vec<String>>,
 ) -> Result<LanSyncShareInfo, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以开启局域网同步".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengaktifkan sinkronisasi LAN".to_string());
   }
   mgr
     .start_lan_sync_share(
@@ -1215,7 +893,7 @@ async fn start_relay_sync_share(
   account_keys: Option<Vec<String>>,
 ) -> Result<LanSyncShareInfo, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以开启加密中转同步".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengaktifkan sinkronisasi relay terenkripsi".to_string());
   }
   mgr
     .start_relay_sync_share(
@@ -1234,7 +912,7 @@ async fn stop_lan_sync_share(
   webview: tauri::Webview,
 ) -> Result<(), String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以停止同步共享".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa menghentikan berbagi sinkronisasi".to_string());
   }
   mgr.stop_lan_sync_share(&app).await
 }
@@ -1249,7 +927,7 @@ async fn pull_lan_sync_share(
   include_proxy: Option<bool>,
 ) -> Result<ImportSyncBundleResponse, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以拉取局域网同步".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengambil sinkronisasi LAN".to_string());
   }
   mgr
     .pull_lan_sync_share(&app, address, passphrase, include_proxy.unwrap_or(false))
@@ -1263,7 +941,7 @@ async fn scan_sync_qr_code(
   webview: tauri::Webview,
 ) -> Result<ScanQrResult, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以调用扫码同步".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa memanggil sinkronisasi pindai QR".to_string());
   }
   mgr.scan_sync_qr_code(&app).await
 }
@@ -1279,7 +957,7 @@ async fn test_webdav_sync(
   filename: Option<String>,
 ) -> Result<WebDavTestResult, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以测试 WebDAV 同步".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa menguji sinkronisasi WebDAV".to_string());
   }
   mgr
     .test_webdav_sync(&app, url, username, password, filename)
@@ -1300,7 +978,7 @@ async fn push_webdav_sync(
   account_keys: Option<Vec<String>>,
 ) -> Result<WebDavPushResult, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以上传 WebDAV 同步".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengunggah sinkronisasi WebDAV".to_string());
   }
   mgr
     .push_webdav_sync(
@@ -1329,7 +1007,7 @@ async fn pull_webdav_sync(
   include_proxy: Option<bool>,
 ) -> Result<ImportSyncBundleResponse, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以拉取 WebDAV 同步".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengambil sinkronisasi WebDAV".to_string());
   }
   mgr
     .pull_webdav_sync(
@@ -1352,7 +1030,7 @@ async fn select_group_chat(
   group_id: Option<String>,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以切换群聊".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengganti grup chat".to_string());
   }
   mgr.select_group_chat(&app, group_id).await
 }
@@ -1366,7 +1044,7 @@ async fn create_group_chat(
   members: Vec<AccountKey>,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以创建群聊".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa membuat grup chat".to_string());
   }
   mgr.create_group_chat(&app, name, members).await
 }
@@ -1381,7 +1059,7 @@ async fn update_group_chat(
   members: Vec<AccountKey>,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以编辑群聊".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengedit grup chat".to_string());
   }
   mgr.update_group_chat(&app, group_id, name, members).await
 }
@@ -1394,7 +1072,7 @@ async fn delete_group_chat(
   group_id: String,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以删除群聊".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa menghapus grup chat".to_string());
   }
   mgr.delete_group_chat(&app, group_id).await
 }
@@ -1410,7 +1088,7 @@ async fn send_group_message(
   auto_channels: Option<Vec<String>>,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以发送群聊消息".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengirim pesan grup chat".to_string());
   }
   mgr
     .send_group_message(&app, group_id, content, target_members, auto_channels)
@@ -1426,7 +1104,7 @@ async fn retry_group_message(
   msg_id: String,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以重试群聊消息".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mencoba lagi pesan grup chat".to_string());
   }
   mgr.retry_group_message(&app, group_id, msg_id).await
 }
@@ -1440,7 +1118,7 @@ async fn sync_group_message_reply(
   msg_id: String,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以同步群聊回复".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa menyinkronkan balasan grup chat".to_string());
   }
   mgr.sync_group_message_reply(&app, group_id, msg_id).await
 }
@@ -1452,7 +1130,7 @@ async fn clear_group_messages(
   group_id: String,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以清空群聊记录".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengosongkan riwayat grup chat".to_string());
   }
   mgr.clear_group_messages(group_id).await
 }
@@ -1465,7 +1143,7 @@ async fn start_group_new_topic(
   keep_shared_context: bool,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以开启新话题".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa memulai topik baru".to_string());
   }
   mgr.start_group_new_topic(group_id, keep_shared_context).await
 }
@@ -1480,7 +1158,7 @@ async fn update_group_knowledge(
   member_roles: Vec<GroupMemberRole>,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以保存群聊知识配置".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa menyimpan konfigurasi pengetahuan grup chat".to_string());
   }
   mgr
     .update_group_knowledge(group_id, shared_context, shared_skills, member_roles)
@@ -1495,46 +1173,14 @@ async fn append_group_shared_context(
   snippet: String,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以沉淀群聊上下文".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa menyimpan konteks grup chat".to_string());
   }
   mgr.append_group_shared_context(group_id, snippet).await
 }
 
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
-async fn upsert_external_agent(
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  id: Option<String>,
-  kind: ExternalAgentKind,
-  name: String,
-  base_url: String,
-  api_key: String,
-  model: String,
-  command: String,
-  args: Vec<String>,
-  workdir: Option<String>,
-) -> Result<ManagerSnapshot, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以管理 API / CLI 成员".to_string());
-  }
-  mgr
-    .upsert_external_agent(id, kind, name, base_url, api_key, model, command, args, workdir)
-    .await
-}
-
 #[tauri::command]
-async fn delete_external_agent(
-  mgr: State<'_, Arc<SessionManager>>,
-  webview: tauri::Webview,
-  id: String,
-) -> Result<ManagerSnapshot, String> {
-  if webview.label() != "manager" {
-    return Err("仅账号管理页可以删除 API / CLI 成员".to_string());
-  }
-  mgr.delete_external_agent(id).await
-}
-
 #[tauri::command]
 async fn update_group_workflow(
   mgr: State<'_, Arc<SessionManager>>,
@@ -1544,7 +1190,7 @@ async fn update_group_workflow(
   max_relay_hops: u8,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以修改协作模式".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengubah mode kolaborasi".to_string());
   }
   mgr
     .update_group_workflow(group_id, workflow_mode, max_relay_hops)
@@ -1559,7 +1205,7 @@ async fn reset_group_thread_binding(
   member: AccountKey,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以重置成员绑定会话".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mereset sesi terikat anggota".to_string());
   }
   mgr.reset_group_thread_binding(group_id, member).await
 }
@@ -1570,7 +1216,7 @@ async fn get_site_adapters(
   webview: tauri::Webview,
 ) -> Result<SiteAdaptersSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以查看站点适配规则".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa melihat aturan adaptasi situs".to_string());
   }
   Ok(mgr.get_site_adapters().await)
 }
@@ -1582,7 +1228,7 @@ async fn save_site_adapter_overrides(
   raw_json: String,
 ) -> Result<SiteAdaptersSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以保存站点适配规则".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa menyimpan aturan adaptasi situs".to_string());
   }
   mgr.save_site_adapter_overrides(raw_json).await
 }
@@ -1593,7 +1239,7 @@ async fn reset_site_adapter_overrides(
   webview: tauri::Webview,
 ) -> Result<SiteAdaptersSnapshot, String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以重置站点适配规则".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mereset aturan adaptasi situs".to_string());
   }
   mgr.reset_site_adapter_overrides().await
 }
@@ -1628,7 +1274,7 @@ async fn window_control(
   action: String,
 ) -> Result<(), String> {
   if webview.label() != "manager" {
-    return Err("仅账号管理页可以控制主窗口".to_string());
+    return Err("Hanya halaman pengelola akun yang bisa mengontrol jendela utama".to_string());
   }
   #[cfg(desktop)]
   {
@@ -1637,21 +1283,21 @@ async fn window_control(
     };
     match action.as_str() {
       "start_dragging" => {
-        win.start_dragging().map_err(|e| format!("窗口拖拽失败: {e}"))?;
+        win.start_dragging().map_err(|e| format!("Gagal menyeret jendela: {e}"))?;
       }
       "minimize" => {
-        win.minimize().map_err(|e| format!("最小化失败: {e}"))?;
+        win.minimize().map_err(|e| format!("Gagal meminimalkan: {e}"))?;
       }
       "toggle_maximize" => {
         let max = win.is_maximized().unwrap_or(false);
         if max {
-          win.unmaximize().map_err(|e| format!("还原窗口失败: {e}"))?;
+          win.unmaximize().map_err(|e| format!("Gagal mengembalikan jendela: {e}"))?;
         } else {
-          win.maximize().map_err(|e| format!("最大化失败: {e}"))?;
+          win.maximize().map_err(|e| format!("Gagal memaksimalkan: {e}"))?;
         }
       }
       "close" => {
-        win.close().map_err(|e| format!("关闭窗口失败: {e}"))?;
+        win.close().map_err(|e| format!("Gagal menutup jendela: {e}"))?;
       }
       _ => {}
     }
@@ -1691,50 +1337,9 @@ fn resolve_default_app_data_dir() -> Option<std::path::PathBuf> {
   }
 }
 
-#[cfg(desktop)]
-fn try_forward_cue_callback_from_cli() -> bool {
-  use std::io::Write;
-
-  let mut args = std::env::args().skip(1);
-  let mut callback_url: Option<String> = None;
-  while let Some(arg) = args.next() {
-    if arg == "--cue-callback" {
-      callback_url = args.next();
-      break;
-    }
-  }
-  let Some(raw_url) = callback_url else {
-    return false;
-  };
-  let Some(app_data_dir) = resolve_default_app_data_dir() else {
-    return true;
-  };
-  let Ok(port_raw) = std::fs::read_to_string(app_data_dir.join("cue-callback-port")) else {
-    return true;
-  };
-  let Ok(port) = port_raw.trim().parse::<u16>() else {
-    return true;
-  };
-  let query = url::form_urlencoded::Serializer::new(String::new())
-    .append_pair("url", &raw_url)
-    .finish();
-  if let Ok(mut stream) = std::net::TcpStream::connect(("127.0.0.1", port)) {
-    let req = format!(
-      "GET /cue-callback?{query} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n"
-    );
-    let _ = stream.write_all(req.as_bytes());
-    let _ = stream.flush();
-  }
-  true
-}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-  #[cfg(desktop)]
-  if try_forward_cue_callback_from_cli() {
-    return;
-  }
-
   let builder = tauri::Builder::default()
     .plugin(tauri_plugin_notification::init());
 
@@ -1902,7 +1507,7 @@ pub fn run() {
       #[cfg(desktop)]
       if matches!(
         std::env::var("MAAM_PROTOCOL_SMOKE_TEST").as_deref(),
-        Ok("1") | Ok("cue")
+        Ok("1")
       ) {
         let app_smoke = app.handle().clone();
         let mgr_smoke = Arc::clone(&session_mgr);
@@ -1930,32 +1535,8 @@ pub fn run() {
       check_accounts_proxy_health,
       copy_account_cookie,
       import_account_cookies,
-      start_cue_browser_login,
-      import_cue_token_or_cookies,
-      refresh_cue_account_status,
-      sync_cue_agents,
-      select_cue_agent,
-      save_cue_custom_role,
-      delete_cue_custom_role,
-      logout_cue_account,
-      start_xiaodou_qr_login,
-      poll_xiaodou_qr_login,
-      logout_xiaodou_account,
-      start_dot_browser_login,
-      cancel_dot_browser_login,
-      complete_dot_oauth_callback,
-      logout_dot_account,
-      send_xiaodou_sms_code,
-      login_xiaodou_sms_code,
-      open_xiaodou_sso_login,
-      check_xiaodou_login_status,
-      cancel_cue_browser_waiting,
-      reopen_hark_browser_login,
-      cancel_hark_browser_waiting,
-      send_cue_direct_message,
-      clear_cue_direct_chat,
-      set_account_lightweight_chat,
       send_direct_message,
+      set_account_lightweight_chat,
       resolve_direct_approval,
       clear_direct_chat,
       cancel_direct_message,
@@ -1985,8 +1566,6 @@ pub fn run() {
       delete_direct_chat_topic,
       save_prompt_template,
       delete_prompt_template,
-      add_custom_provider,
-      delete_custom_provider,
       update_webdav_auto_sync,
       select_group_chat,
       create_group_chat,
@@ -1999,8 +1578,6 @@ pub fn run() {
       start_group_new_topic,
       update_group_knowledge,
       append_group_shared_context,
-      upsert_external_agent,
-      delete_external_agent,
       update_group_workflow,
       reset_group_thread_binding,
       get_site_adapters,
