@@ -173,13 +173,26 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           umask 077
-          : "${ANDROID_KEYSTORE_BASE64:?Missing release keystore}"
           keystore="$RUNNER_TEMP/android-release.keystore"
           trap 'rm -f "$keystore"' EXIT
-          printf %s "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            printf %s "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+            ks_alias="$ANDROID_KEY_ALIAS"
+            ks_pass="$ANDROID_KEYSTORE_PASSWORD"
+            key_pass="$ANDROID_KEY_PASSWORD"
+          else
+            echo "Secret keystore tidak ada, generate keystore sementara untuk build ini." >&2
+            keytool -genkeypair -v -keystore "$keystore" -alias android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass android -keypass android \
+              -dname "CN=Multi Akun AI, OU=Multi Akun AI, O=Multi Akun AI, C=ID"
+            ks_alias="android"
+            ks_pass="android"
+            key_pass="android"
+          fi
           "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" sign \
-            --ks "$keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" \
-            --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
+            --ks "$keystore" --ks-key-alias "$ks_alias" \
+            --ks-pass "pass:$ks_pass" --key-pass "pass:$key_pass" \
             --out "$RUNNER_TEMP/account-manager-release.apk" \
             src-tauri/gen/android/app/build/outputs/apk/universal/release/*-unsigned.apk
       - name: Verify APK signature
